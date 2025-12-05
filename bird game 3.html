@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bird Game 3 - Командный экшен про птиц</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Exo+2:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Benzin Bold Font -->
+    <link href="https://fonts.cdnfonts.com/css/benzin" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-dark: #0a140a;
+            --secondary-dark: #0f1a0f;
+            --accent-green: #00ff88;
+            --accent-green-light: #33ffa3;
+            --accent-green-dark: #00cc6d;
+            --accent-lime: #aaff00;
+            --accent-teal: #00ffcc;
+            --accent-forest: #228b22;
+            --accent-emerald: #50c878;
+            --accent-moss: #8a9a5b;
+            --text-light: #f0fff0;
+            --text-gray: #a0c0a0;
+            --steam-color: #1b381b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Exo 2', sans-serif;
+            background-color: var(--primary-dark);
+            color: var(--text-light);
+            line-height: 1.6;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(0, 255, 136, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(34, 139, 34, 0.05) 0%, transparent 20%);
+        }
+
+        h1, h2, h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        section {
+            padding: 100px 0;
+        }
+
+        /* News Ticker - ОЧЕНЬ БЫСТРАЯ бесконечная лента в зеленых тонах */
+        .news-ticker {
+            background: linear-gradient(90deg, var(--accent-forest), var(--accent-emerald));
+            padding: 12px 0;
+            overflow: hidden;
+            position: relative;
+            z-index: 100;
+            border-bottom: 2px solid rgba(0, 255, 136, 0.3);
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.2);
+        }
+
+        .news-ticker-container {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .news-ticker-content {
+            display: flex;
+            align-items: center;
+            white-space: nowrap;
+            animation: ticker 20s linear infinite; /* Быстрая анимация */
+        }
+
+        .news-ticker:hover .news-ticker-content {
+            animation-play-state: paused;
+        }
+
+        .news-label {
+            background-color: rgba(0, 0, 0, 0.3);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            margin-right: 40px;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            white-space: nowrap;
+            flex-shrink: 0;
+            border: 1px solid rgba(0, 255, 136, 0.5);
+        }
+
+        .news-label i {
+            margin-right: 8px;
+            color: var(--accent-lime);
+        }
+
+        .news-item {
+            display: inline-flex;
+            align-items: center;
+            margin-right: 60px;
+            padding: 5px 0;
+            color: white;
+            font-weight: 500;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .news-item::before {
+            content: "•";
+            margin-right: 10px;
+            color: var(--accent-lime);
+            font-size: 1.5rem;
+        }
+
+        .news-item.highlight {
+            color: var(--accent-lime);
+            font-weight: 600;
+            text-shadow: 0 0 10px rgba(170, 255, 0, 0.5);
+        }
+
+        @keyframes ticker {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--primary-dark) 0%, #0a1e0a 50%, #0a140a 100%);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 30% 50%, rgba(0, 255, 136, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 70% 20%, rgba(170, 255, 0, 0.08) 0%, transparent 50%);
+            z-index: 1;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%2300ff88' fill-opacity='0.03' fill-rule='evenodd'/%3E%3C/svg%3E");
+            opacity: 0.3;
+            z-index: 0;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            padding: 20px;
+            animation: fadeIn 1.5s ease-out;
+            width: 100%;
+        }
+
+        .logo {
+            font-family: 'Benzin', sans-serif;
+            font-weight: 700;
+            font-size: 5.8rem;
+            margin-bottom: 20px;
+            background: linear-gradient(to right, var(--accent-lime), var(--accent-teal));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 30px rgba(0, 255, 136, 0.5);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            position: relative;
+        }
+
+        .logo::after {
+            content: '';
+            display: block;
+            width: 300px;
+            height: 4px;
+            background: linear-gradient(to right, transparent, var(--accent-lime), var(--accent-teal), transparent);
+            margin: 20px auto;
+        }
+
+        .tagline {
+            font-size: 1.8rem;
+            margin-bottom: 50px;
+            color: var(--accent-lime);
+            text-shadow: 0 0 10px rgba(170, 255, 0, 0.7);
+        }
+
+        .cta-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 18px 35px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-radius: 50px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            min-width: 220px;
+            border: none;
+            cursor: pointer;
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn i {
+            margin-right: 10px;
+            font-size: 1.5rem;
+        }
+
+        .btn-steam {
+            background-color: var(--steam-color);
+            color: white;
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+            border: 2px solid var(--accent-green);
+        }
+
+        .btn-steam:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 255, 136, 0.7);
+            background-color: #2a4a2a;
+        }
+
+        .btn-buy {
+            background-color: var(--accent-green);
+            color: var(--primary-dark);
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.7);
+            border: 2px solid var(--accent-lime);
+            font-weight: 700;
+        }
+
+        .btn-buy:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 255, 136, 0.9);
+            background-color: var(--accent-green-light);
+        }
+
+        /* About Section */
+        .about {
+            background-color: var(--secondary-dark);
+            position: relative;
+            overflow: hidden;
+            background-image: 
+                linear-gradient(45deg, rgba(0, 255, 136, 0.03) 25%, transparent 25%),
+                linear-gradient(-45deg, rgba(0, 255, 136, 0.03) 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, rgba(0, 255, 136, 0.03) 75%),
+                linear-gradient(-45deg, transparent 75%, rgba(0, 255, 136, 0.03) 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+        }
+
+        .about::before {
+            content: '';
+            position: absolute;
+            top: -100px;
+            right: -100px;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0, 255, 136, 0.08) 0%, transparent 70%);
+        }
+
+        .section-title {
+            font-size: 2.8rem;
+            margin-bottom: 60px;
+            text-align: center;
+            background: linear-gradient(to right, var(--accent-lime), var(--accent-teal));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            position: relative;
+            display: block;
+            width: 100%;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 300px;
+            height: 3px;
+            background: linear-gradient(to right, transparent, var(--accent-green), transparent);
+        }
+
+        .about-content {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 60px;
+            width: 100%;
+        }
+
+        .about-text {
+            flex: 1;
+            min-width: 300px;
+            text-align: left;
+        }
+
+        .about-text p {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            margin-bottom: 30px;
+            color: var(--text-gray);
+        }
+
+        .birds-grid {
+            flex: 1;
+            min-width: 300px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+        }
+
+        .bird-card {
+            background: rgba(0, 255, 136, 0.05);
+            border-radius: 15px;
+            padding: 25px 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            backdrop-filter: blur(5px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bird-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(to right, var(--accent-lime), var(--accent-teal));
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+            transform-origin: left;
+        }
+
+        .bird-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .bird-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--accent-green);
+            box-shadow: 0 10px 20px rgba(0, 255, 136, 0.2);
+            background: rgba(0, 255, 136, 0.08);
+        }
+
+        .bird-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            display: block;
+            filter: drop-shadow(0 0 5px rgba(0, 255, 136, 0.5));
+        }
+
+        .bird-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+            color: var(--accent-lime);
+        }
+
+        .bird-role {
+            font-size: 0.9rem;
+            color: var(--accent-teal);
+            font-weight: 600;
+        }
+
+        /* Gameplay Section */
+        .gameplay {
+            background-color: var(--primary-dark);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .gameplay::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(170, 255, 0, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(0, 255, 204, 0.05) 0%, transparent 50%);
+            z-index: 0;
+        }
+
+        .gameplay-cards {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 60px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .gameplay-card {
+            flex: 1;
+            min-width: 280px;
+            max-width: 350px;
+            background: rgba(0, 255, 136, 0.05);
+            border-radius: 15px;
+            padding: 40px 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            backdrop-filter: blur(5px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .gameplay-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent, rgba(0, 255, 136, 0.1), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.5s;
+        }
+
+        .gameplay-card:hover::after {
+            transform: translateX(100%);
+        }
+
+        .gameplay-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--accent-green);
+            box-shadow: 0 10px 25px rgba(0, 255, 136, 0.2);
+            background: rgba(0, 255, 136, 0.08);
+        }
+
+        .gameplay-icon {
+            font-size: 3.5rem;
+            margin-bottom: 25px;
+            color: var(--accent-green);
+            filter: drop-shadow(0 0 8px rgba(0, 255, 136, 0.5));
+        }
+
+        .gameplay-card h3 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: var(--accent-lime);
+            text-align: center;
+        }
+
+        .gameplay-card p {
+            color: var(--text-gray);
+            font-size: 1.1rem;
+            text-align: center;
+        }
+
+        /* CTA Section */
+        .cta-section {
+            background: 
+                linear-gradient(rgba(10, 20, 10, 0.9), rgba(10, 20, 10, 0.95)), 
+                url('https://images.unsplash.com/photo-1559827260-dc66d52bef19?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 50%, rgba(0, 255, 136, 0.2) 0%, transparent 50%);
+        }
+
+        .cta-title {
+            font-size: 3.5rem;
+            margin-bottom: 50px;
+            position: relative;
+            z-index: 2;
+            text-shadow: 0 0 20px rgba(0, 255, 136, 0.8);
+            color: var(--accent-lime);
+            text-align: center;
+            width: 100%;
+        }
+
+        /* Other Games Section */
+        .other-games {
+            background-color: var(--secondary-dark);
+            padding: 80px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .other-games::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(to right, transparent, var(--accent-green), transparent);
+        }
+
+        .other-games-title {
+            font-size: 2.5rem;
+            margin-bottom: 60px;
+            text-align: center;
+            background: linear-gradient(to right, var(--accent-lime), var(--accent-teal));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            position: relative;
+            width: 100%;
+        }
+
+        .other-games-title::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 3px;
+            background: linear-gradient(to right, transparent, var(--accent-green), transparent);
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .game-card {
+            background: rgba(0, 255, 136, 0.05);
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            backdrop-filter: blur(5px);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(to right, var(--accent-lime), var(--accent-teal));
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+            transform-origin: left;
+        }
+
+        .game-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .game-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--accent-green);
+            box-shadow: 0 15px 30px rgba(0, 255, 136, 0.2);
+            background: rgba(0, 255, 136, 0.08);
+        }
+
+        .game-icon {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            display: block;
+            filter: drop-shadow(0 0 8px rgba(0, 255, 136, 0.5));
+        }
+
+        .game-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: var(--accent-lime);
+            text-align: center;
+        }
+
+        .game-description {
+            color: var(--text-gray);
+            margin-bottom: 20px;
+            flex-grow: 1;
+            text-align: center;
+        }
+
+        .game-platform {
+            display: inline-block;
+            background: rgba(0, 255, 136, 0.1);
+            color: var(--accent-lime);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+        }
+
+        .game-btn {
+            display: inline-block;
+            background: var(--accent-green);
+            color: var(--primary-dark);
+            padding: 10px 25px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+            border: 2px solid var(--accent-lime);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-btn:hover {
+            background: var(--accent-lime);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 255, 136, 0.4);
+        }
+
+        /* Footer */
+        footer {
+            background-color: #081008;
+            padding: 60px 0 30px;
+            border-top: 1px solid rgba(0, 255, 136, 0.2);
+            position: relative;
+        }
+
+        footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(to right, var(--accent-lime), var(--accent-teal));
+        }
+
+        .footer-content {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 40px;
+            margin-bottom: 40px;
+            width: 100%;
+        }
+
+        .footer-logo {
+            font-family: 'Benzin', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--accent-lime), var(--accent-teal));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-transform: uppercase;
+            filter: drop-shadow(0 0 5px rgba(0, 255, 136, 0.3));
+            text-align: left;
+        }
+
+        .footer-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+            flex: 1;
+        }
+
+        .footer-links a {
+            color: var(--text-gray);
+            text-decoration: none;
+            transition: color 0.3s ease;
+            position: relative;
+        }
+
+        .footer-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent-green);
+            transition: width 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent-lime);
+        }
+
+        .footer-links a:hover::after {
+            width: 100%;
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 20px;
+        }
+
+        .social-icons a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: rgba(0, 255, 136, 0.1);
+            border-radius: 50%;
+            color: var(--text-gray);
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0, 255, 136, 0.2);
+        }
+
+        .social-icons a:hover {
+            background: var(--accent-green);
+            color: var(--primary-dark);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 255, 136, 0.3);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid rgba(0, 255, 136, 0.1);
+            color: var(--text-gray);
+            font-size: 0.9rem;
+            width: 100%;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes glow {
+            0%, 100% { filter: drop-shadow(0 0 5px rgba(0, 255, 136, 0.5)); }
+            50% { filter: drop-shadow(0 0 15px rgba(0, 255, 136, 0.8)); }
+        }
+
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .glow {
+            animation: glow 2s infinite;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .logo {
+                font-size: 4.5rem;
+            }
+            
+            .tagline {
+                font-size: 1.5rem;
+            }
+            
+            .section-title {
+                font-size: 2.3rem;
+            }
+            
+            .cta-title {
+                font-size: 2.8rem;
+            }
+            
+            .other-games-title {
+                font-size: 2.2rem;
+            }
+            
+            .news-ticker-content {
+                animation: ticker 25s linear infinite;
+            }
+        }
+
+        @media (max-width: 768px) {
+            section {
+                padding: 70px 0;
+            }
+            
+            .logo {
+                font-size: 3.5rem;
+            }
+            
+            .tagline {
+                font-size: 1.3rem;
+            }
+            
+            .btn {
+                min-width: 200px;
+                padding: 15px 25px;
+            }
+            
+            .about-content, .gameplay-cards {
+                flex-direction: column;
+            }
+            
+            .birds-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .section-title {
+                font-size: 2rem;
+            }
+            
+            .cta-title {
+                font-size: 2.3rem;
+            }
+            
+            .other-games-title {
+                font-size: 1.8rem;
+            }
+            
+            .games-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .footer-content {
+                flex-direction: column;
+                text-align: center;
+                gap: 30px;
+            }
+            
+            .footer-logo {
+                text-align: center;
+                width: 100%;
+            }
+            
+            .footer-links {
+                justify-content: center;
+                width: 100%;
+            }
+            
+            .social-icons {
+                justify-content: center;
+                width: 100%;
+            }
+            
+            .news-ticker-content {
+                animation: ticker 30s linear infinite;
+            }
+            
+            .news-label {
+                font-size: 0.8rem;
+                padding: 4px 10px;
+                margin-right: 30px;
+            }
+            
+            .news-item {
+                font-size: 0.9rem;
+                margin-right: 40px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .logo {
+                font-size: 2.8rem;
+            }
+            
+            .cta-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 100%;
+                max-width: 280px;
+            }
+            
+            .news-ticker-content {
+                animation: ticker 35s linear infinite;
+            }
+            
+            .news-label {
+                font-size: 0.7rem;
+                padding: 3px 8px;
+                margin-right: 20px;
+            }
+            
+            .news-item {
+                font-size: 0.8rem;
+                margin-right: 30px;
+            }
+            
+            .bird-icon {
+                font-size: 2.5rem;
+            }
+            
+            .game-icon {
+                font-size: 2.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- News Ticker - БЫСТРАЯ БЕСКОНЕЧНАЯ лента в зеленых тонах -->
+    <div class="news-ticker">
+        <div class="news-ticker-container">
+            <div class="news-ticker-content">
+                <!-- Первый набор новостей -->
+                <div class="news-label">
+                    <i class="fas fa-bullhorn"></i> Последние новости
+                </div>
+                
+                <div class="news-item">
+                    Запуск Bird Game Trilogy - все три части в одном издании!
+                </div>
+                
+                <div class="news-item">
+                    Закрытие серверов Bird Game 2 с 1 января 2024 года
+                </div>
+                
+                <div class="news-item highlight">
+                    СКОРО: Новогодний ивент и выход Bird Game Trilogy!
+                </div>
+                
+                <!-- ВТОРОЙ набор новостей (дубликат для бесконечности) -->
+                <div class="news-label">
+                    <i class="fas fa-bullhorn"></i> Последние новости
+                </div>
+                
+                <div class="news-item">
+                    Запуск Bird Game Trilogy - все три части в одном издании!
+                </div>
+                
+                <div class="news-item">
+                    Закрытие серверов Bird Game 2 с 1 января 2024 года
+                </div>
+                
+                <div class="news-item highlight">
+                    СКОРО: Новогодний ивент и выход Bird Game Trilogy!
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container hero-content">
+            <h1 class="logo">BIRD GAME 3</h1>
+            <p class="tagline">ЗАБЕРИ ТО, ЧТО НЕ СНЕСЕНО!</p>
+            <div class="cta-buttons">
+                <a href="#" class="btn btn-steam">
+                    <i class="fab fa-steam"></i> Играть на Steam
+                </a>
+                <a href="#" class="btn btn-buy">
+                    <i class="fas fa-shopping-cart"></i> Купить сейчас
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="about">
+        <div class="container">
+            <h2 class="section-title fade-in">КОМАНДНЫЙ ХАОС С ПЕРЬЯМИ</h2>
+            <div class="about-content">
+                <div class="about-text fade-in">
+                    <p>Собери стаю из пяти уникальных птиц и ворвись в лагерь противника, чтобы выкрасть их драгоценные яйца! Используй клюв, когти и особые способности, чтобы защищать своё гнездо и атаковать чужое. Только настоящая команда сможет унести победу в клюве!</p>
+                    <p>В Bird Game 3 каждая птица обладает уникальными навыками и ролью в команде. Координируй атаки, комбинируй способности и разрабатывай стратегии, чтобы перехитрить противника и стать королями небес!</p>
+                </div>
+                <div class="birds-grid fade-in">
+                    <div class="bird-card">
+                        <div class="bird-icon">🦅</div>
+                        <h3 class="bird-name">ЯСТРЕБ-ТАНК</h3>
+                        <p class="bird-role">Защитник • Высокая живучесть</p>
+                    </div>
+                    <div class="bird-card">
+                        <div class="bird-icon">🦉</div>
+                        <h3 class="bird-name">СОВА-СНАЙПЕР</h3>
+                        <p class="bird-role">Дальний бой • Ночное видение</p>
+                    </div>
+                    <div class="bird-card">
+                        <div class="bird-icon">🦜</div>
+                        <h3 class="bird-name">ПОПУГАЙ-ИНЖЕНЕР</h3>
+                        <p class="bird-role">Поддержка • Строительство ловушек</p>
+                    </div>
+                    <div class="bird-card">
+                        <div class="bird-icon">🐦‍⬛</div>
+                        <h3 class="bird-name">ВОРОН-ДИВЕРСАНТ</h3>
+                        <p class="bird-role">Скрытность • Диверсии</p>
+                    </div>
+                    <div class="bird-card" style="grid-column: span 2; max-width: 100%;">
+                        <div class="bird-icon">🐤</div>
+                        <h3 class="bird-name">КОЛИБРИ-ЦЕЛИТЕЛЬ</h3>
+                        <p class="bird-role">Медик • Высокая скорость</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gameplay Section -->
+    <section class="gameplay">
+        <div class="container">
+            <h2 class="section-title fade-in">КРАЖА, ЗАЩИТА, ПОБЕДА</h2>
+            <div class="gameplay-cards">
+                <div class="gameplay-card fade-in">
+                    <div class="gameplay-icon glow">🥚</div>
+                    <h3>КРАЖА</h3>
+                    <p>Спланируйте атаку, прорвите оборону и унесите яйцо врага на свою базу. Координация и скорость - ключ к успешному ограблению гнезда.</p>
+                </div>
+                <div class="gameplay-card fade-in">
+                    <div class="gameplay-icon glow">🛡️</div>
+                    <h3>ЗАЩИТА</h3>
+                    <p>Выстройте оборону, используйте ловушки и способности птиц, чтобы защитить своё гнездо. Каждый член стаи важен для отражения атак.</p>
+                </div>
+                <div class="gameplay-card fade-in">
+                    <div class="gameplay-icon glow">👑</div>
+                    <h3>ПОБЕДА</h3>
+                    <p>Первая команда, забравшая 3 яйца, побеждает! Координация и тактика решают всё. Докажи, что твоя стая достойна титула королей небес.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section">
+        <div class="container">
+            <h2 class="cta-title fade-in">ВЗЛЕТАЙ В БИТВУ!</h2>
+            <div class="cta-buttons fade-in">
+                <a href="#" class="btn btn-steam">
+                    <i class="fab fa-steam"></i> Играть на Steam
+                </a>
+                <a href="#" class="btn btn-buy">
+                    <i class="fas fa-shopping-cart"></i> Купить сейчас
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Other Games Section -->
+    <section class="other-games">
+        <div class="container">
+            <h2 class="other-games-title fade-in">ДРУГИЕ ИГРЫ СТУДИИ</h2>
+            <div class="games-grid">
+                <div class="game-card fade-in">
+                    <div class="game-icon glow">👑</div>
+                    <h3 class="game-name">BIRD ROYALE 1</h3>
+                    <div class="game-platform">ПК • Консоли</div>
+                    <p class="game-description">Стратегия 1 на 1, где надо защищать 3 башни с яйцами. Построй оборону, найди слабые места противника и защити свои башни любой ценой!</p>
+                    <a href="#" class="game-btn">Играть сейчас</a>
+                </div>
+                
+                <div class="game-card fade-in">
+                    <div class="game-icon glow">📱</div>
+                    <h3 class="game-name">BIRD GAME MOBILE</h3>
+                    <div class="game-platform">iOS • Android</div>
+                    <p class="game-description">Мобильная версия легендарной игры Bird Game 1. Теперь ты можешь сражаться за яйца где угодно! Оптимизированная графика и управление для мобильных устройств.</p>
+                    <a href="#" class="game-btn">Скачать в AppStore</a>
+                </div>
+                
+                <div class="game-card fade-in">
+                    <div class="game-icon glow">✈️</div>
+                    <h3 class="game-name">BIRDY ROAD 2</h3>
+                    <div class="game-platform">ПК • Мобильные</div>
+                    <p class="game-description">Игра где надо летать по небу и не врезаться в самолеты. Испытай свои рефлексы в этой безумной аркадной гонке по облачным коридорам!</p>
+                    <a href="#" class="game-btn">Начать полет</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">BIRD GAME 3</div>
+                <div class="footer-links">
+                    <a href="#">Поддержка</a>
+                    <a href="#">Сообщество</a>
+                    <a href="#">Пользовательское соглашение</a>
+                </div>
+                <div class="social-icons">
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-discord"></i></a>
+                    <a href="#"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+            <div class="copyright">
+                © 2023 Feather Fury Studios. Все права защищены.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Анимация появления элементов при скролле
+        document.addEventListener('DOMContentLoaded', function() {
+            const fadeElements = document.querySelectorAll('.fade-in');
+            
+            const fadeInOnScroll = function() {
+                fadeElements.forEach(element => {
+                    const elementTop = element.getBoundingClientRect().top;
+                    const elementVisible = 150;
+                    
+                    if (elementTop < window.innerHeight - elementVisible) {
+                        element.classList.add('visible');
+                    }
+                });
+            };
+            
+            // Проверяем при загрузке
+            fadeInOnScroll();
+            
+            // Проверяем при скролле
+            window.addEventListener('scroll', fadeInOnScroll);
+            
+            // Анимация для кнопок
+            const buttons = document.querySelectorAll('.btn, .game-btn');
+            buttons.forEach(button => {
+                button.addEventListener('mouseenter', function(e) {
+                    if (this.classList.contains('btn')) {
+                        this.style.transform = 'translateY(-5px)';
+                    } else {
+                        this.style.transform = 'translateY(-3px)';
+                    }
+                });
+                
+                button.addEventListener('mouseleave', function(e) {
+                    if (!this.matches(':hover')) {
+                        this.style.transform = 'translateY(0)';
+                    }
+                });
+            });
+            
+            // Обновление года в копирайте
+            document.querySelector('.copyright').innerHTML = `© ${new Date().getFullYear()} Feather Fury Studios. Все права защищены.`;
+            
+            // Интерактивность для новостной ленты
+            const newsItems = document.querySelectorAll('.news-item');
+            newsItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const newsText = this.textContent.trim();
+                    
+                    // Определяем, какая новость была нажата
+                    let details = "";
+                    if (newsText.includes("Trilogy")) {
+                        details = "Bird Game Trilogy включает все три части франшизы с улучшенной графикой, новыми картами и эксклюзивным контентом!";
+                    } else if (newsText.includes("серверов")) {
+                        details = "Серверы Bird Game 2 будут закрыты 1 января 2024. Все игроки получат скидку 50% на Bird Game Trilogy!";
+                    } else if (newsText.includes("СКОРО")) {
+                        details = "Новогодний ивент 'Снежные перья' стартует 15 декабря! Успей получить эксклюзивные зимние скины!";
+                    }
+                    
+                    alert(`Новость: ${newsText}\n\n${details}`);
+                });
+                
+                item.style.cursor = 'pointer';
+                item.title = 'Кликните для подробностей';
+            });
+            
+            // Добавляем мигание для выделенной новости
+            const highlightNews = document.querySelectorAll('.news-item.highlight');
+            highlightNews.forEach(item => {
+                setInterval(() => {
+                    item.style.opacity = item.style.opacity === '0.7' ? '1' : '0.7';
+                }, 800);
+            });
+            
+            // Анимация для карточек игр
+            const gameCards = document.querySelectorAll('.game-card');
+            gameCards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    const icon = this.querySelector('.game-icon');
+                    if (icon) {
+                        icon.style.transform = 'scale(1.1) rotate(5deg)';
+                        icon.style.transition = 'transform 0.3s ease';
+                    }
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    const icon = this.querySelector('.game-icon');
+                    if (icon) {
+                        icon.style.transform = 'scale(1) rotate(0deg)';
+                    }
+                });
+            });
+            
+            // Управление скоростью новостной ленты
+            const newsContent = document.querySelector('.news-ticker-content');
+            if (newsContent) {
+                // Увеличиваем скорость при клике
+                const newsTicker = document.querySelector('.news-ticker');
+                newsTicker.addEventListener('click', function() {
+                    const currentSpeed = getComputedStyle(newsContent).animationDuration;
+                    const currentSpeedValue = parseFloat(currentSpeed);
+                    
+                    if (currentSpeedValue > 5) {
+                        // Ускоряем до максимума
+                        newsContent.style.animationDuration = '5s';
+                    } else {
+                        // Возвращаем нормальную скорость
+                        newsContent.style.animationDuration = '';
+                    }
+                });
+            }
+            
+            // Добавляем анимацию свечения для иконок
+            const glowIcons = document.querySelectorAll('.glow');
+            glowIcons.forEach(icon => {
+                setInterval(() => {
+                    icon.classList.toggle('glow');
+                    setTimeout(() => {
+                        icon.classList.toggle('glow');
+                    }, 100);
+                }, 2000);
+            });
+        });
+    </script>
+</body>
+</html>
